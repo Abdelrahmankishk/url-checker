@@ -5,6 +5,7 @@ import {
 } from "./safeRequest.js";
 import { describeStatus, describeError } from "./describe.js";
 import { getCached, setCached } from "./cache.js";
+import { withLimit } from "./limiter.js";
 
 const inFlight = new Map(); // checks that are currently running
 
@@ -41,7 +42,7 @@ export async function checkUrl(url) {
 
   if (inFlight.has(key)) return inFlight.get(key);
 
-  const promise = runCheck(url)
+  const promise = withLimit(() => runCheck(url))
     .then((result) => {
       setCached(key, result);
       return result;

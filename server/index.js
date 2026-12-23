@@ -4,6 +4,7 @@ import { BlockedUrlError } from "./safeRequest.js";
 import { validateUrl } from "./validateUrl.js";
 import { checkUrlLimiter } from "./rateLimiter.js";
 import { checkUrl } from "./checker.js";
+import { ServerBusyError } from "./limiter.js";
 
 const app = express();
 const PORT = 3000;
@@ -22,6 +23,11 @@ app.post("/api/check-url", checkUrlLimiter, async (req, res) => {
   } catch (error) {
     if (error instanceof BlockedUrlError) {
       return res.status(400).json({ message: "This URL is not allowed" });
+    }
+    if (error instanceof ServerBusyError) {
+      return res
+        .status(503)
+        .json({ message: "Server is busy. Please try again shortly" });
     }
     throw error; // handled by the error handler below
   }
