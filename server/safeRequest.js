@@ -3,6 +3,7 @@ import http from "node:http";
 import https from "node:https";
 import net from "node:net";
 import ipaddr from "ipaddr.js";
+import { isAllowedPort } from "./validateUrl.js";
 
 const MAX_REDIRECTS = 5;
 
@@ -57,8 +58,9 @@ export async function getFinalStatus(startUrl, signal) {
     if (![301, 302, 303, 307, 308].includes(status) || !location) return status;
 
     url = new URL(location, url);
-    if (!["http:", "https:"].includes(url.protocol))
+    if (!["http:", "https:"].includes(url.protocol) || !isAllowedPort(url)) {
       throw new BlockedUrlError();
+    }
   }
 
   throw new TooManyRedirectsError();
