@@ -6,13 +6,14 @@ import {
 } from "./safeRequest.js";
 import { validateUrl } from "./validateUrl.js";
 import { describeStatus, describeError } from "./describe.js";
+import { checkUrlLimiter } from "./rateLimiter.js";
 
 const app = express();
 const PORT = 3000;
 
 app.use(express.json());
 
-app.post("/api/check-url", async (req, res) => {
+app.post("/api/check-url", checkUrlLimiter, async (req, res) => {
   const { url, error } = validateUrl(req.body?.url);
   if (error) {
     return res.status(400).json({ message: error });
