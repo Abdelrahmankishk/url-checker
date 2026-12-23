@@ -102,6 +102,11 @@ body {
   border-color: var(--color-berry);
 }
 
+.checker__input[aria-invalid="true"] {
+  border-color: var(--color-fail);
+  background: var(--color-fail-soft);
+}
+
 .checker__input:read-only {
   border-style: dashed;
 }
@@ -142,6 +147,9 @@ body {
 }
 
 .answer {
+  --accent: var(--color-muted);
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column-reverse;
   align-items: flex-start;
@@ -185,32 +193,82 @@ body {
 }
 
 .answer--ok {
+  --accent: var(--color-ok);
   background: var(--color-ok-soft);
 }
 
 .answer--warn {
+  --accent: var(--color-warn);
   background: var(--color-warn-soft);
 }
 
 .answer--fail,
 .answer--error {
+  --accent: var(--color-fail);
   background: var(--color-fail-soft);
 }
 
-.answer--ok .answer__icon,
-.answer--ok .stamp {
-  color: var(--color-ok);
+/* Airmail stripe along the top of an answer */
+.answer--ok::before,
+.answer--warn::before,
+.answer--fail::before,
+.answer--error::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.75rem;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--accent) 0 1rem,
+    var(--color-paper) 1rem 1.5rem
+  );
 }
 
-.answer--warn .answer__icon,
-.answer--warn .stamp {
-  color: var(--color-warn);
+.answer--ok,
+.answer--warn,
+.answer--fail,
+.answer--error {
+  animation: arrive 300ms ease-out;
 }
 
-.answer--fail .answer__icon,
-.answer--fail .stamp,
-.answer--error .answer__icon {
-  color: var(--color-fail);
+.answer__icon {
+  box-sizing: content-box;
+  padding: var(--space-1);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--color-paper);
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.answer--ok .stamp,
+.answer--warn .stamp,
+.answer--fail .stamp {
+  color: var(--accent);
+  background: var(--color-paper);
+  animation: stamp 350ms 200ms ease-in both;
+}
+
+.answer__url {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px dashed var(--color-plum);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.spinner {
+  flex: none;
+  width: 9rem;
+  height: 9rem;
+  border: 0.75rem solid var(--color-butter);
+  border-top-color: var(--color-berry);
+  border-radius: 50%;
+  animation: spin 900ms linear infinite;
 }
 
 /* The postmark: the one bold element */
@@ -242,8 +300,7 @@ body {
   font-weight: 700;
 }
 
-.answer--empty .stamp,
-.answer--loading .stamp {
+.answer--empty .stamp {
   color: var(--color-muted);
   border-style: dashed;
   outline: none;
@@ -263,5 +320,312 @@ body {
     align-items: center;
     justify-content: space-between;
     padding: var(--space-5);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .answer,
+  .answer .stamp {
+    animation: none !important;
+  }
+
+  .spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+/* Title, input and button */
+.plane,
+.checker__trail,
+.checker__link-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.checker__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  animation: arrive 500ms ease-out;
+}
+
+.checker__plane {
+  width: 0.9em;
+  height: 0.9em;
+  color: var(--color-berry);
+  animation:
+    fly-in 900ms ease-out,
+    bob 3s 900ms ease-in-out infinite;
+}
+
+.checker__trail {
+  display: block;
+  width: min(15rem, 100%);
+  height: 1.5rem;
+  color: var(--color-berry);
+  stroke-dasharray: 8 8;
+  animation: trail 1.6s linear infinite;
+}
+
+.checker__field {
+  position: relative;
+  min-width: 0;
+}
+
+.checker__link-icon {
+  position: absolute;
+  top: 50%;
+  left: 1.25rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--color-berry);
+  translate: 0 -50%;
+  pointer-events: none;
+  transition: rotate 200ms ease;
+}
+
+.checker__field:focus-within .checker__link-icon {
+  rotate: -20deg;
+}
+
+.checker__input {
+  display: block;
+  padding-left: 3.25rem;
+  box-shadow: var(--shadow-card);
+  transition:
+    translate 150ms ease,
+    box-shadow 150ms ease,
+    border-color 150ms ease;
+}
+
+.checker__input:focus {
+  border-color: var(--color-berry);
+  box-shadow: 0 6px 0 var(--color-berry);
+  translate: 0 -2px;
+}
+
+.checker__input[aria-invalid="true"] {
+  border-color: var(--color-fail);
+  box-shadow: 0 4px 0 var(--color-fail);
+  animation: shake 350ms ease;
+}
+
+.checker__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  box-shadow: var(--shadow-card);
+  transition:
+    translate 120ms ease,
+    box-shadow 120ms ease,
+    background-color 120ms ease;
+}
+
+.checker__button:hover:enabled {
+  box-shadow: 0 6px 0 var(--color-plum);
+  translate: 0 -2px;
+}
+
+.checker__button:active:enabled {
+  box-shadow: 0 0 0 var(--color-plum);
+  translate: 0 4px;
+}
+
+.checker__button-plane {
+  width: 1.25rem;
+  height: 1.25rem;
+  transition: translate 200ms ease;
+}
+
+.checker__button:hover:enabled .checker__button-plane {
+  translate: 4px -3px;
+}
+
+.checker__button:disabled .checker__button-plane {
+  animation: bob 700ms ease-in-out infinite;
+}
+
+@keyframes fly-in {
+  from {
+    opacity: 0;
+    translate: -3rem 1.5rem;
+  }
+}
+
+@keyframes bob {
+  50% {
+    translate: 0 -5px;
+  }
+}
+
+@keyframes trail {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+
+@keyframes shake {
+  25%,
+  75% {
+    transform: translateX(-6px);
+  }
+
+  50% {
+    transform: translateX(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checker__title,
+  .checker__plane,
+  .checker__trail,
+  .checker__input[aria-invalid="true"],
+  .checker__button:disabled .checker__button-plane {
+    animation: none;
+  }
+
+  .checker__link-icon,
+  .checker__input,
+  .checker__button,
+  .checker__button-plane {
+    transition: none;
+  }
+}
+
+/* Validation note */
+.note {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-4) var(--space-3) var(--space-3);
+  border: 2px solid var(--color-fail);
+  border-radius: var(--radius-card);
+  background: var(--color-fail-soft);
+  box-shadow: 0 4px 0 var(--color-fail);
+  animation: drop-in 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Pointer toward the input */
+.note::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 2rem;
+  width: 14px;
+  height: 14px;
+  border-top: 2px solid var(--color-fail);
+  border-left: 2px solid var(--color-fail);
+  background: var(--color-fail-soft);
+  rotate: 45deg;
+}
+
+/* Airmail edge */
+.note::after {
+  content: "";
+  position: absolute;
+  inset: 0 1.5rem auto 4rem;
+  height: 0.4rem;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-fail) 0 0.75rem,
+    transparent 0.75rem 1.25rem
+  );
+}
+
+.note__badge {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--color-fail);
+  color: var(--color-paper);
+  animation: wiggle 600ms 350ms ease-in-out 2;
+}
+
+.note__icon {
+  width: 1.6rem;
+  height: 1.6rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.note__mark {
+  position: absolute;
+  top: -0.25rem;
+  right: -0.25rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--color-fail);
+  border-radius: 50%;
+  background: var(--color-paper);
+  color: var(--color-fail);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1rem;
+  text-align: center;
+  animation: bob 1.2s ease-in-out infinite;
+}
+
+.note__title {
+  color: var(--color-fail);
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.96);
+  }
+}
+
+@keyframes wiggle {
+  25% {
+    rotate: -12deg;
+  }
+
+  75% {
+    rotate: 12deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note,
+  .note__badge,
+  .note__mark {
+    animation: none;
   }
 }
