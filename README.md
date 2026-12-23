@@ -32,6 +32,20 @@ flowchart LR
     F --> G
 ```
 
+# 🏗️ System Design Fundamentals
+ 
+| Fundamental | How it's applied |
+|---|---|
+| 💾 Caching | Results are reused for 60 seconds |
+| 🤝 Request coalescing | Simultaneous checks of the same URL share one request |
+| 🚧 Backpressure | Concurrency limit with a bounded queue, then `503` |
+| 🚦 Rate limiting | Caps requests per IP |
+| ⏱️ Timeouts | No check can hang longer than 5 seconds |
+| 🪂 Fallback | `GET` is used when `HEAD` fails or returns `400` or higher |
+| 📜 API contract | One response shape with stable codes |
+| 🧩 Separation of concerns | Each responsibility has its own module |
+| 🛡️ Defense in depth | Validation, SSRF protection, size limits and security headers |
+
 ## 🛡️ Security
 
 - 🔒 **SSRF protection:** only public IP addresses are allowed, verified at connection time
@@ -40,6 +54,7 @@ flowchart LR
 - 🚦 **Rate limiting:** 10 requests per minute per IP
 - 📏 **Size limits:** 2048-character URLs and 4 KB request bodies
 - 🪖 **Security headers:** added by Helmet
+
 
 ## ⚡ Performance
 
