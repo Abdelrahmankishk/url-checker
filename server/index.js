@@ -1,4 +1,5 @@
 import express from "express";
+import { getFinalStatus, BlockedUrlError } from "./safeRequest.js";
 
 const app = express();
 const PORT = 3000;
@@ -16,20 +17,18 @@ app.post("/api/check-url", async (req, res) => {
   }
 
   try {
-    const response = await fetch(parsed, { signal: AbortSignal.timeout(5000) });
-    await response.body?.cancel(); // we only need the status
+    const status = await getFinalStatus(parsed, AbortSignal.timeout(5000));
 
     res.json({
       working: true,
-      valid: response.ok,
-      status: response.status,
+      valid: status >= 200 && status < 300,
+      status,
     });
-  } catch {
-    res.json({
-      working: false,
-      valid: false,
-      status: null,
-    });
+  } catch (error) {
+    if (error instanceof BlockedUrlError) {
+      return res.status(400).json({ message: "This URL is not allowed" });
+    }
+    res.json({ working: false, valid: false, status: null });
   }
 });
 
