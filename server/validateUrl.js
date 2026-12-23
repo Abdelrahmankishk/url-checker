@@ -1,11 +1,15 @@
 const MAX_URL_LENGTH = 2048;
 
-// An empty port means the default one (80 for http, 443 for https)
 export const isAllowedPort = (url) => ["", "80", "443"].includes(url.port);
+
+const invalid = (code, message) => ({ error: { code, message } });
 
 export function validateUrl(input) {
   if (typeof input !== "string" || !input.trim()) {
-    return { error: "Please enter a URL" };
+    return invalid("URL_REQUIRED", "Please enter a URL");
+  }
+  if (input.length > MAX_URL_LENGTH) {
+    return invalid("URL_TOO_LONG", "URL is too long");
   }
 
   const value = input.trim();
@@ -13,28 +17,28 @@ export function validateUrl(input) {
   const candidate = hasScheme ? value : `https://${value}`;
 
   if (!URL.canParse(candidate)) {
-    return { error: "Please enter a valid URL" };
-  }
-
-  if (input.length > MAX_URL_LENGTH) {
-    return { error: "URL is too long" };
+    return invalid("INVALID_URL", "Please enter a valid URL");
   }
 
   const url = new URL(candidate);
 
   if (!["http:", "https:"].includes(url.protocol)) {
-    return { error: "Only http and https URLs are supported" };
+    return invalid(
+      "UNSUPPORTED_PROTOCOL",
+      "Only http and https URLs are supported",
+    );
   }
   if (url.username || url.password) {
-    return { error: "URLs with a username or password are not allowed" };
+    return invalid(
+      "CREDENTIALS_NOT_ALLOWED",
+      "URLs with a username or password are not allowed",
+    );
   }
-  // Without a scheme, require a dot so plain words like "hello" are rejected
   if (!hasScheme && !url.hostname.includes(".")) {
-    return { error: "Please enter a valid URL" };
+    return invalid("INVALID_URL", "Please enter a valid URL");
   }
-
   if (!isAllowedPort(url)) {
-    return { error: "Only ports 80 and 443 are allowed" };
+    return invalid("PORT_NOT_ALLOWED", "Only ports 80 and 443 are allowed");
   }
 
   return { url };

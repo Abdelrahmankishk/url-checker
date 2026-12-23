@@ -16,14 +16,14 @@ function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url }),
       });
-      const data = await response.json();
+      const body = await response.json();
 
-      if (!response.ok) {
-        setError(data.message);
+      if (!body.success) {
+        setError(body.error.message);
         return;
       }
 
-      setResult(data);
+      setResult(body.data);
     } catch {
       setError('Could not reach the server. Please try again.');
     }

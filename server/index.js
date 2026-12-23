@@ -5,6 +5,7 @@ import { validateUrl } from "./validateUrl.js";
 import { checkUrlLimiter } from "./rateLimiter.js";
 import { checkUrl } from "./checker.js";
 import { ServerBusyError } from "./limiter.js";
+import { ok, fail } from "./response.js";
 
 const app = express();
 const PORT = 3000;
@@ -15,39 +16,48 @@ app.use(express.json({ limit: "4kb" }));
 app.post("/api/check-url", checkUrlLimiter, async (req, res) => {
   const { url, error } = validateUrl(req.body?.url);
   if (error) {
-    return res.status(400).json({ message: error });
+    return res.status(400).json(fail(error.code, error.message));
   }
 
   try {
-    res.json(await checkUrl(url));
+    res.json(ok(await checkUrl(url)));
   } catch (error) {
     if (error instanceof BlockedUrlError) {
-      return res.status(400).json({ message: "This URL is not allowed" });
+      return res
+        .status(400)
+        .json(fail("BLOCKED_URL", "This URL is not allowed"));
     }
     if (error instanceof ServerBusyError) {
       return res
         .status(503)
-        .json({ message: "Server is busy. Please try again shortly" });
+        .json(fail("SERVER_BUSY", "Server is busy. Please try again shortly"));
     }
-    throw error; // handled by the error handler below
+    throw error;
   }
 });
 
 app.use((err, req, res, next) => {
   if (err.type === "entity.too.large") {
-    return res.status(413).json({ message: "Request body is too large" });
+    return res
+      .status(413)
+      .json(fail("BODY_TOO_LARGE", "Request body is too large"));
   }
-
   if (err.type === "entity.parse.failed") {
-    return res.status(400).json({ message: "Invalid JSON in request body" });
+    return res
+      .status(400)
+      .json(fail("INVALID_JSON", "Invalid JSON in request body"));
   }
 
   const status = err.status ?? 500;
   if (status >= 500) console.error(err);
 
-  res.status(status).json({
-    message: status >= 500 ? "Something went wrong" : "Invalid request",
-  });
+  res
+    .status(status)
+    .json(
+      status >= 500
+        ? fail("INTERNAL_ERROR", "Something went wrong")
+        : fail("INVALID_REQUEST", "Invalid request"),
+    );
 });
 
 app.listen(PORT, () =>
