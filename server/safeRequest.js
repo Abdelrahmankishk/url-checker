@@ -25,18 +25,20 @@ function safeLookup(hostname, options, callback) {
   });
 }
 
-function requestOnce(url, signal) {
+function requestOnce(url, signal, method) {
   // IP addresses written directly in the URL skip the DNS lookup
   const host = url.hostname.replace(/^\[|\]$/g, "");
   if (net.isIP(host) && !isPublic(host)) throw new BlockedUrlError();
 
   const client = url.protocol === "https:" ? https : http;
   const options = {
+    method,
     lookup: safeLookup,
     signal,
     agent: false,
     headers: { "user-agent": "url-checker" },
   };
+  console.log(method, url.href);
 
   return new Promise((resolve, reject) => {
     const req = client.request(url, options, (res) => {
@@ -49,11 +51,11 @@ function requestOnce(url, signal) {
 }
 
 // Follows redirects manually so every hop is checked
-export async function getFinalStatus(startUrl, signal) {
+async function followRedirects(startUrl, signal, method) {
   let url = startUrl;
 
   for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects++) {
-    const { status, location } = await requestOnce(url, signal);
+    const { status, location } = await requestOnce(url, signal, method);
 
     if (![301, 302, 303, 307, 308].includes(status) || !location) return status;
 
@@ -64,4 +66,16 @@ export async function getFinalStatus(startUrl, signal) {
   }
 
   throw new TooManyRedirectsError();
+}
+
+export async function getFinalStatus(url, signal) {
+  try {
+    const status = await followRedirects(url, signal, "HEAD");
+    if (status < 400) return status;
+  } catch (error) {
+    // no point retrying a blocked URL or after the timeout
+    if (error instanceof BlockedUrlError || signal.aborted) throw error;
+  }
+
+  return followRedirects(url, signal, "GET");
 }
