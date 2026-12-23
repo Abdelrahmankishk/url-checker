@@ -1,6 +1,11 @@
 import express from "express";
-import { getFinalStatus, BlockedUrlError } from "./safeRequest.js";
+import {
+  getFinalStatus,
+  BlockedUrlError,
+  TooManyRedirectsError,
+} from "./safeRequest.js";
 import { validateUrl } from "./validateUrl.js";
+import { describeStatus, describeError } from "./describe.js";
 
 const app = express();
 const PORT = 3000;
@@ -13,19 +18,27 @@ app.post("/api/check-url", async (req, res) => {
     return res.status(400).json({ message: error });
   }
 
+  const signal = AbortSignal.timeout(5000);
+
   try {
-    const status = await getFinalStatus(url, AbortSignal.timeout(5000));
+    const status = await getFinalStatus(url, signal);
 
     res.json({
       working: true,
       valid: status >= 200 && status < 300,
       status,
+      message: describeStatus(status),
     });
   } catch (error) {
     if (error instanceof BlockedUrlError) {
       return res.status(400).json({ message: "This URL is not allowed" });
     }
-    res.json({ working: false, valid: false, status: null });
+
+    let message = describeError(error);
+    if (signal.aborted) message = "The server took too long to respond";
+    if (error instanceof TooManyRedirectsError) message = "Too many redirects";
+
+    res.json({ working: false, valid: false, status: null, message });
   }
 });
 

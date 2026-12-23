@@ -46,14 +46,10 @@ function App() {
 
       {error && <p>{error}</p>}
 
-      {result && !result.working && <p>❌ The URL is not working.</p>}
-
-      {result?.working && (
+            {result && (
         <p>
-          {result.valid
-            ? '✅ The URL is working and returned a valid response'
-            : '⚠️ The URL is reachable but did not return a valid response'}
-          {' '}(status {result.status}).
+          {result.valid ? '✅' : result.working ? '⚠️' : '❌'} {result.message}
+          {result.status && ` (status ${result.status})`}
         </p>
       )}
     </main>

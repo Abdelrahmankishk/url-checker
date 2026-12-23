@@ -7,6 +7,7 @@ import ipaddr from "ipaddr.js";
 const MAX_REDIRECTS = 5;
 
 export class BlockedUrlError extends Error {}
+export class TooManyRedirectsError extends Error {}
 
 // 'unicast' is a normal public address (not private, loopback, link-local, etc.)
 const isPublic = (ip) => ipaddr.process(ip).range() === "unicast";
@@ -60,5 +61,5 @@ export async function getFinalStatus(startUrl, signal) {
       throw new BlockedUrlError();
   }
 
-  throw new Error("Too many redirects");
+  throw new TooManyRedirectsError();
 }
