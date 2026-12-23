@@ -34,7 +34,8 @@ function App() {
       <h1>URL Checker</h1>
       <form onSubmit={handleSubmit}>
         <input
-          type="url"
+          type="text"
+          inputMode="url"
           placeholder="https://example.com"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
