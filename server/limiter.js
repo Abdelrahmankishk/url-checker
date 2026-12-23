@@ -1,5 +1,5 @@
-const MAX_ACTIVE = 2; // checks running at the same time
-const MAX_QUEUE = 2; // checks allowed to wait
+const MAX_ACTIVE = 10; // checks running at the same time
+const MAX_QUEUE = 50; // checks allowed to wait
 
 let active = 0;
 const queue = [];

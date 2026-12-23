@@ -38,7 +38,6 @@ function requestOnce(url, signal, method) {
     agent: false,
     headers: { "user-agent": "url-checker" },
   };
-  console.log(method, url.href);
 
   return new Promise((resolve, reject) => {
     const req = client.request(url, options, (res) => {
