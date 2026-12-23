@@ -2,18 +2,31 @@ import { useState } from 'react';
 
 function App() {
   const [url, setUrl] = useState('');
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState('');
 
   async function handleSubmit(e) {
     e.preventDefault();
+    setResult(null);
+    setError('');
 
-    const response = await fetch('/api/check-url', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url }),
-    });
-    const data = await response.json();
+    try {
+      const response = await fetch('/api/check-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url }),
+      });
+      const data = await response.json();
 
-    console.log(data); // we'll show this on the page in Step 4
+      if (!response.ok) {
+        setError(data.message);
+        return;
+      }
+
+      setResult(data);
+    } catch {
+      setError('Could not reach the server. Please try again.');
+    }
   }
 
   return (
@@ -29,6 +42,19 @@ function App() {
         />
         <button type="submit">Check</button>
       </form>
+
+      {error && <p>{error}</p>}
+
+      {result && !result.working && <p>❌ The URL is not working.</p>}
+
+      {result?.working && (
+        <p>
+          {result.valid
+            ? '✅ The URL is working and returned a valid response'
+            : '⚠️ The URL is reachable but did not return a valid response'}
+          {' '}(status {result.status}).
+        </p>
+      )}
     </main>
   );
 }
