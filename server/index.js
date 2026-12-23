@@ -1,14 +1,9 @@
 import express from "express";
-import {
-  getFinalStatus,
-  BlockedUrlError,
-  TooManyRedirectsError,
-} from "./safeRequest.js";
-import { validateUrl } from "./validateUrl.js";
-import { describeStatus, describeError } from "./describe.js";
-import { checkUrlLimiter } from "./rateLimiter.js";
 import helmet from "helmet";
-import { getCached, setCached } from "./cache.js";
+import { BlockedUrlError } from "./safeRequest.js";
+import { validateUrl } from "./validateUrl.js";
+import { checkUrlLimiter } from "./rateLimiter.js";
+import { checkUrl } from "./checker.js";
 
 const app = express();
 const PORT = 3000;
@@ -22,37 +17,14 @@ app.post("/api/check-url", checkUrlLimiter, async (req, res) => {
     return res.status(400).json({ message: error });
   }
 
-  const cached = getCached(url.href);
-  if (cached) {
-    return res.json(cached);
-  }
-
-  const signal = AbortSignal.timeout(5000);
-  let result;
-
   try {
-    const status = await getFinalStatus(url, signal);
-
-    result = {
-      working: true,
-      valid: status >= 200 && status < 300,
-      status,
-      message: describeStatus(status),
-    };
+    res.json(await checkUrl(url));
   } catch (error) {
     if (error instanceof BlockedUrlError) {
       return res.status(400).json({ message: "This URL is not allowed" });
     }
-
-    let message = describeError(error);
-    if (signal.aborted) message = "The server took too long to respond";
-    if (error instanceof TooManyRedirectsError) message = "Too many redirects";
-
-    result = { working: false, valid: false, status: null, message };
+    throw error; // handled by the error handler below
   }
-
-  setCached(url.href, result);
-  res.json(result);
 });
 
 app.use((err, req, res, next) => {
